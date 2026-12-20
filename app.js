@@ -75,7 +75,7 @@ refresh.innerHTML=icons[4]
 try{data=parse(localStorage.csv)}catch{}
 matchMedia('(prefers-color-scheme:light)').onchange=render
 window.ononline=sync
-document.onvisibilitychange=()=>{if(!document.hidden){journeyPlayed=false;journeyRunningUntil=0;render();setTimeout(sync,4400)}}
+document.onvisibilitychange=()=>{if(!document.hidden){page=0;scrollTo(0,0);journeyPlayed=false;journeyRunningUntil=0;render();setTimeout(sync,4400)}}
 setInterval(()=>{if(!document.hidden)sync()},300000)
 if(!native&&navigator.serviceWorker)navigator.serviceWorker.register('./sw.js')
 render();setTimeout(sync,data?4400:0)
