@@ -1,5 +1,11 @@
-const key='mission1cr-v4'
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./','index.html','app.js?v=4','journey.js?v=3','icons.js','style.css?v=3','manifest.json','180.png','192.png','512.png'])))
-self.onfetch=e=>{if(new URL(e.request.url).origin===location.origin)e.respondWith(fetch(e.request).catch(()=>caches.open(key).then(c=>c.match(e.request,{ignoreSearch:true}))))}
-
-self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==key).map(k=>caches.delete(k)))))
+const KEY='mission1cr-v5'
+const FILES=['./','index.html','app.js?v=5','journey.js?v=5','icons.js','style.css?v=5','manifest.json?v=5','180.png?v=5','192.png?v=5','512.png?v=5','unni-avatar.png?v=5','dona-avatar.png?v=5','journey-poster.png?v=5','journey.mp4?v=5']
+self.addEventListener('install',e=>e.waitUntil(caches.open(KEY).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())))
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mission1cr-')&&k!==KEY).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))
+self.addEventListener('fetch',e=>{const request=e.request,u=new URL(request.url);if(request.method!=='GET'||u.origin!==location.origin)return
+ e.respondWith((async()=>{
+  const cache=await caches.open(KEY)
+  if(request.headers.has('Range')){const whole=await cache.match(request,{ignoreSearch:true});if(whole){const bytes=await whole.arrayBuffer(),range=/bytes=(\d+)-(\d*)/.exec(request.headers.get('Range'));if(range){const start=+range[1],end=range[2]?Math.min(+range[2],bytes.byteLength-1):bytes.byteLength-1;if(start>=bytes.byteLength||end<start)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+bytes.byteLength}});return new Response(bytes.slice(start,end+1),{status:206,headers:{'Content-Type':whole.headers.get('Content-Type')||'video/mp4','Content-Range':`bytes ${start}-${end}/${bytes.byteLength}`,'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'}})}}return fetch(request)}
+  try{const response=await fetch(request);if(response.ok)cache.put(request,response.clone()).catch(()=>{});return response}catch{const saved=await cache.match(request,{ignoreSearch:true});if(saved)return saved;if(request.mode==='navigate'){const index=await cache.match('index.html');if(index)return index}return new Response('Offline',{status:503})}
+ })())
+})
