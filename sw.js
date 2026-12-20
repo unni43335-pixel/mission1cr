@@ -1,5 +1,5 @@
-const KEY='mission1cr-v5'
-const FILES=['./','index.html','app.js?v=5','journey.js?v=5','icons.js','style.css?v=5','manifest.json?v=5','180.png?v=5','192.png?v=5','512.png?v=5','unni-avatar.png?v=5','dona-avatar.png?v=5','journey-poster.png?v=5','journey.mp4?v=5']
+const KEY='mission1cr-v6'
+const FILES=['./','index.html','app.js?v=6','journey.js?v=6','icons.js','style.css?v=6','manifest.json?v=5','180.png?v=5','192.png?v=5','512.png?v=5','unni-avatar.png?v=5','dona-avatar.png?v=5','journey-poster.png?v=5','journey.mp4?v=5']
 self.addEventListener('install',e=>e.waitUntil(caches.open(KEY).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mission1cr-')&&k!==KEY).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))
 self.addEventListener('fetch',e=>{const request=e.request,u=new URL(request.url);if(request.method!=='GET'||u.origin!==location.origin)return
