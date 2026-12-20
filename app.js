@@ -27,6 +27,7 @@ function ring(parts,label,goal=false){
  }).join('')+'</g></svg><div>'+label+'</div></div>'
 }
 function render(){
+ if(page===0&&performance.now()<journeyRunningUntil){setTimeout(render,journeyRunningUntil-performance.now()+10);return}
  document.documentElement.classList.toggle('light',theme==='Light'||theme==='Auto'&&matchMedia('(prefers-color-scheme:light)').matches)
  document.querySelector('nav').innerHTML=names.map((x,i)=>'<button data-page="'+i+'" class="'+(page===i?'on':'')+'">'+icons[i]+x+'</button>').join('')
  if(page===3){screenBody.innerHTML='<h1>Settings</h1><h2>Appearance</h2>'+buttons(['Auto','Dark','Light'],theme,'theme')+'<section><h2>Google Sheets</h2><p>Read only · Updates every 5 minutes while open. Anyone with the sheet link can see these figures.</p><p>Last saved · '+(localStorage.saved?new Date(+localStorage.saved).toLocaleString():'Never')+'</p><button id=clear>Clear saved figures</button></section>';return}
@@ -34,10 +35,11 @@ function render(){
  const {s,t,months}=data
  if(!months.some(a=>a[0]===month))month=(months.filter(a=>a[3]||a[11]).pop()||months[0])[0]
  if(!page){
- screenBody.innerHTML='<section class=hero><small>Total invested</small><div class=amount>'+cash(s[2])+'</div>'+ring([s[3]],'<strong>₹1 Crore Goal</strong><b>'+s[3]+'%</b><small>of '+cash(s[1])+'</small>',true)+'</section><h2>Contributions</h2>'+[1,2].map(i=>{
+ screenBody.innerHTML=journeyMarkup(s)+'<h2>Contributions</h2>'+[1,2].map(i=>{
  let pct=s[6+i*2]
  return '<button class=person style="--c:var(--'+colors[i-1]+')" data-person="'+i+'"><div class=flex><span class=avatar>'+people[i][0]+'</span><div>'+people[i]+'<b>'+cash(t[i])+'</b></div><span class=push>'+pct+'%</span>'+icons[5]+'</div><div class=track><div style="width:'+Math.max(0,Math.min(100,pct))+'%"></div></div></button>'
  }).join('')+'<section>'+row('Allocated',s[4])+row('Hand balance',s[5])+'</section>'
+  requestAnimationFrame(()=>startJourney())
  }else if(page===1){
  const a=months.find(x=>x[0]===month),col=who||3,max=Math.max(1,...months.map(x=>x[col]))
  const cells=bar=>months.map((x,i)=>'<button aria-label="'+x[0]+' '+cash(x[col])+'" data-month="'+i+'" class="'+(month===x[0]?'on':'')+'">'+(bar?'<i style="height:'+Math.max(2,x[col]/max*100)+'%"></i><small>'+x[0].slice(0,1)+'</small>':x[0].replace('-',' ’')+'<small>'+cash(x[col])+'</small>')+'</button>').join('')
@@ -50,6 +52,7 @@ function render(){
 document.onclick=e=>{
  const b=e.target.closest('button');if(!b)return
  const d=b.dataset
+ if(b.id==='replay-journey')return startJourney(true)
  if(b===refresh)return sync()
  if(b.id==='clear'){delete localStorage.csv;delete localStorage.saved;data=null;statusLine.textContent='Cache cleared'}
  if(d.page!=null||d.person){page=d.person?1:+d.page;who=+d.person||0;scrollTo(0,0)}
@@ -60,7 +63,7 @@ document.onclick=e=>{
 }
 async function sync(){
  if(busy)return
- busy=true;statusLine.textContent='Updating…';render()
+ busy=true;statusLine.textContent='Updating…';if(!data)render()
  try{
  let csv=native?(await Capacitor.Plugins.CapacitorHttp.get({url,responseType:'text',connectTimeout:12000,readTimeout:15000})).data:await (await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(20000)})).text()
  data=parse(csv);localStorage.csv=csv;localStorage.saved=Date.now()
@@ -72,7 +75,7 @@ refresh.innerHTML=icons[4]
 try{data=parse(localStorage.csv)}catch{}
 matchMedia('(prefers-color-scheme:light)').onchange=render
 window.ononline=sync
-document.onvisibilitychange=()=>{if(!document.hidden)sync()}
+document.onvisibilitychange=()=>{if(!document.hidden){journeyPlayed=false;journeyRunningUntil=0;render();setTimeout(sync,4400)}}
 setInterval(()=>{if(!document.hidden)sync()},300000)
 if(!native&&navigator.serviceWorker)navigator.serviceWorker.register('./sw.js')
-sync()
+render();setTimeout(sync,data?4400:0)
