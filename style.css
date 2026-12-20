@@ -5,4 +5,4 @@
 .journey-heading{opacity:0;transition:opacity .5s}.journey-heading.visible{opacity:1}.goal-graph{opacity:0}.goal-curve{stroke-dasharray:1;stroke-dashoffset:1}.goal-fill,.goal-other{opacity:0}.journey-viewport.complete .goal-graph{opacity:1}.journey-viewport.complete .goal-curve{stroke-dashoffset:0}.journey-viewport.complete .goal-fill,.journey-viewport.complete .goal-other{opacity:1}.milestone-value{width:188px;max-width:57%;font-weight:400;white-space:normal;line-height:1.35;transition:opacity .5s}.milestone-value strong{display:block;font-size:18px;font-weight:750;white-space:nowrap}.milestone-value span{display:block;margin-top:4px;font-size:11px;color:var(--muted);line-height:1.4}
 .journey-heading,.milestone-value{transition:none}.journey-heading.visible,.milestone-value.visible{transition:opacity .5s}
 
-.plant-impact{position:absolute;width:25px;height:19px;overflow:visible;opacity:0;transform:translate(-50%,-100%);transform-origin:50% 100%;pointer-events:none}
+.plant-impact{position:absolute;width:19px;height:14px;overflow:visible;opacity:0;transform:translate(-50%,-100%);transform-origin:50% 100%;pointer-events:none}
