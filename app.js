@@ -50,7 +50,7 @@ function render(){
 }
 document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset
  if(b.id==='replay-journey')return startJourney(true)
- if(b===refresh||b.id==='retry')return sync()
+ if(b===refresh||b.id==='retry')return sync(true)
  if(b.id==='clear'){journeyCleanup();delete localStorage.csv;delete localStorage.saved;data=null;statusLine.textContent='Saved figures cleared'}
  if(d.page!=null||d.person){journeyCleanup();page=d.person?1:+d.page;if(d.person){who=+d.person;monthlyMode='contributions'}scrollTo(0,0)}
  if(d.who!=null)who=+d.who
@@ -62,20 +62,20 @@ document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
  if(d.previous!=null)viewingPrevious=true
  render()
 }
-async function sync(){if(busy)return;busy=true;refresh.disabled=true;statusLine.textContent='Updating…';if(!data)render()
+async function sync(replay=false){replay=replay===true;if(busy)return;busy=true;refresh.disabled=true;statusLine.textContent='Updating…';if(!data)render()
  try{let csv
  if(native){const response=await Capacitor.Plugins.CapacitorHttp.get({url:SHEET_URL,responseType:'text',connectTimeout:12000,readTimeout:15000});if(response.status!==200)throw Error('Sheet unavailable');csv=response.data}
  else{const response=await fetch(SHEET_URL,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('Sheet unavailable');csv=await response.text()}
  data=parse(csv);try{localStorage.csv=csv;localStorage.saved=Date.now()}catch{}
  statusLine.textContent='Updated · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
  }catch{statusLine.textContent=data?'Offline · saved '+new Date(+localStorage.saved).toLocaleDateString():'Could not load sheet'}
- busy=false;refresh.disabled=false;render()
+ busy=false;refresh.disabled=false;if(replay){journeyCleanup();journeyPlayed=false;page=0;scrollTo(0,0)}render()
 }
-function reopen(){journeyCleanup();journeyPlayed=false;page=0;scrollTo(0,0);render();setTimeout(sync,data?8500:0)}
+function reopen(){journeyCleanup();journeyPlayed=false;page=0;scrollTo(0,0);render();setTimeout(sync,data?10000:0)}
 refresh.innerHTML=icons[4]
 try{data=parse(localStorage.csv)}catch{}
 window.addEventListener('online',sync)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)reopen();else journeyCleanup()})
 setInterval(()=>{if(!document.hidden)sync()},300000)
 if(!native&&navigator.serviceWorker)navigator.serviceWorker.register('./sw.js').catch(()=>{})
-render();setTimeout(sync,data?8500:0)
+render();setTimeout(sync,data?10000:0)
