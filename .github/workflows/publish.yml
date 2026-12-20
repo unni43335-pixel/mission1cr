@@ -21,7 +21,11 @@ jobs:
       - name: Prepare web files
         run: |
           mkdir _site
-          cp index.html app.js journey.js icons.js style.css manifest.json sw.js 180.png 192.png 512.png LICENSE.txt _site/
+          if [ -d www ]; then
+            cp -R www/. _site/
+          else
+            cp index.html app.js journey.js icons.js style.css manifest.json sw.js 180.png 192.png 512.png logo.png unni-avatar.png dona-avatar.png journey-poster.png journey.mp4 LICENSE.txt _site/
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
