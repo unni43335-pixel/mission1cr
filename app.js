@@ -1,6 +1,6 @@
 const url='https://docs.google.com/spreadsheets/d/1kU3F0pZtvolJzgVrkAdFqKSRHUVxZDG-prEHgrUPAh8/export?format=csv'
 const native=window.Capacitor?.isNativePlatform(),names=['Home','Monthly','Portfolio','Settings'],people=['All','Unni','Dona'],colors=['mint','blue','gold','gray'],assets=['Mutual Funds','Bitcoin','ETF','Fixed Deposits']
-let page=0,who=0,month='',theme=localStorage.theme||'Auto',data,busy=false
+let page=0,who=0,month='',theme='Dark',data,busy=false
 function parse(csv){
  const rows=csv.trim().split(/\r?\n/).map(line=>line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x=>x.replaceAll('"','').trim()))
  const find=k=>rows.findIndex(a=>a[0]===k)
@@ -28,9 +28,9 @@ function ring(parts,label,goal=false){
 }
 function render(){
  if(page===0&&performance.now()<journeyRunningUntil){setTimeout(render,journeyRunningUntil-performance.now()+10);return}
- document.documentElement.classList.toggle('light',theme==='Light'||theme==='Auto'&&matchMedia('(prefers-color-scheme:light)').matches)
+ document.documentElement.classList.remove('light')
  document.querySelector('nav').innerHTML=names.map((x,i)=>'<button data-page="'+i+'" class="'+(page===i?'on':'')+'">'+icons[i]+x+'</button>').join('')
- if(page===3){screenBody.innerHTML='<h1>Settings</h1><h2>Appearance</h2>'+buttons(['Auto','Dark','Light'],theme,'theme')+'<section><h2>Google Sheets</h2><p>Read only · Updates every 5 minutes while open. Anyone with the sheet link can see these figures.</p><p>Last saved · '+(localStorage.saved?new Date(+localStorage.saved).toLocaleString():'Never')+'</p><button id=clear>Clear saved figures</button></section>';return}
+ if(page===3){screenBody.innerHTML='<h1>Settings</h1>'+ '<section><h2>Google Sheets</h2><p>Read only · Updates every 5 minutes while open. Anyone with the sheet link can see these figures.</p><p>Last saved · '+(localStorage.saved?new Date(+localStorage.saved).toLocaleString():'Never')+'</p><button id=clear>Clear saved figures</button></section>';return}
  if(!data){screenBody.innerHTML='<section>'+(busy?'Loading investments…':'No saved figures. Connect and tap refresh.')+'</section>';return}
  const {s,t,months}=data
  if(!months.some(a=>a[0]===month))month=(months.filter(a=>a[3]||a[11]).pop()||months[0])[0]
